@@ -13,6 +13,8 @@ const gameBoard = document.getElementById('game-board');
 const resetBtn = document.getElementById('reset-btn');
 const playAgainBtn = document.getElementById('play-again-btn');
 const winModal = document.getElementById('win-modal');
+const timerElement = document.getElementById('timer');
+const finalTimeElement = document.getElementById('final-time');
 
 let hasFlippedCard = false;
 let lockBoard = false;
@@ -20,9 +22,30 @@ let firstCard, secondCard;
 let matchedPairs = 0;
 const totalPairs = cardsData.length / 2;
 
+let timer;
+let seconds = 0;
+let isTimerRunning = false;
+
 // Audio Context
 const AudioContext = window.AudioContext || window.webkitAudioContext;
 const audioCtx = new AudioContext();
+
+function startTimer() {
+    if (isTimerRunning) return;
+    isTimerRunning = true;
+    seconds = 0;
+    timerElement.textContent = `時間: 0s`;
+
+    timer = setInterval(() => {
+        seconds++;
+        timerElement.textContent = `時間: ${seconds}s`;
+    }, 1000);
+}
+
+function stopTimer() {
+    clearInterval(timer);
+    isTimerRunning = false;
+}
 
 function playSound(type) {
     if (audioCtx.state === 'suspended') {
@@ -62,6 +85,8 @@ function initGame() {
     matchedPairs = 0;
     gameBoard.innerHTML = '';
     winModal.classList.add('hidden');
+    stopTimer();
+    startTimer();
     resetBoard();
 
     // Shuffle cards
@@ -121,6 +146,8 @@ function disableCards() {
 
     matchedPairs++;
     if (matchedPairs === totalPairs) {
+        stopTimer();
+        finalTimeElement.textContent = `總費時: ${seconds} 秒`;
         setTimeout(() => {
             playSound('win');
             winModal.classList.remove('hidden');
