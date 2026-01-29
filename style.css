@@ -1,0 +1,278 @@
+:root {
+    --primary-color: #6a11cb;
+    --secondary-color: #2575fc;
+    --accent-color: #ff9a9e;
+    --card-back-color: #3f5efb;
+    --text-color: #333;
+    --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    --card-gradient: linear-gradient(45deg, #fc466b, #3f5efb);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg-gradient);
+    height: 100vh;
+    height: 100dvh;
+    /* Mobile viewport fix */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-color);
+    overflow: hidden;
+    /* Prevent scrolling */
+}
+
+.container {
+    width: 100%;
+    height: 100%;
+    max-width: 800px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    flex: 0 0 auto;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h1 {
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    /* Responsive font size */
+    color: #4a4a4a;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.btn {
+    padding: 8px 16px;
+    font-size: clamp(0.8rem, 3vw, 1rem);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    background-color: white;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: 'Noto Sans TC', sans-serif;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.primary-btn {
+    background: var(--primary-color);
+    color: white;
+    font-weight: bold;
+    padding: 12px 24px;
+    font-size: 1.1rem;
+}
+
+/* Game Board */
+.game-board {
+    flex: 1;
+    /* Take remaining space */
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 10px;
+    perspective: 1000px;
+    width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1 / 1;
+    /* Try to keep board square-ish */
+    margin: 0 auto;
+}
+
+/* Adjust board based on orientation */
+@media (max-aspect-ratio: 3/4) {
+
+    /* Portrait / Tall screens */
+    .game-board {
+        aspect-ratio: 3/4;
+        /* Make board taller */
+        width: 100%;
+        height: auto;
+    }
+}
+
+@media (min-aspect-ratio: 4/3) {
+
+    /* Landscape / Wide screens */
+    .game-board {
+        aspect-ratio: 4/3;
+        /* Make board wider logic if needed */
+        height: 100%;
+        width: auto;
+    }
+}
+
+/* Card Styles */
+.card {
+    background-color: transparent;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.card.flip {
+    transform: rotateY(180deg);
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    /* Slightly smaller radius for mobile compatibility */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(1.5rem, 8vmin, 3.5rem);
+    /* Responsive emoji size */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    user-select: none;
+}
+
+.card-front {
+    background: white;
+    transform: rotateY(180deg);
+    border: 3px solid #fff;
+}
+
+.card-back {
+    background: var(--card-gradient);
+    border: 3px solid #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Pattern on card back */
+.card-back::after {
+    content: '?';
+    font-size: clamp(1.2rem, 5vmin, 2.5rem);
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: bold;
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    opacity: 1;
+    transition: opacity 0.3s;
+    padding: 20px;
+}
+
+.modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    max-width: 90%;
+}
+
+.modal-content h2 {
+    color: var(--primary-color);
+    margin-bottom: 10px;
+    font-size: 1.8rem;
+}
+
+.modal-content p {
+    font-size: 1.1rem;
+    margin-bottom: 25px;
+    color: #666;
+}
+
+@keyframes popIn {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes matchPulse {
+    0% {
+        transform: scale(1) rotateY(180deg);
+    }
+
+    50% {
+        transform: scale(1.1) rotateY(180deg);
+    }
+
+    100% {
+        transform: scale(1) rotateY(180deg);
+    }
+}
+
+.card.matched {
+    animation: matchPulse 0.5s ease;
+}
+
+/* Landscape Mobile Tweaks */
+@media (max-height: 500px) and (orientation: landscape) {
+    .container {
+        flex-direction: row;
+        gap: 20px;
+    }
+
+    header {
+        flex-direction: column;
+        justify-content: center;
+        margin-bottom: 0;
+        margin-right: 10px;
+    }
+
+    h1 {
+        writing-mode: vertical-rl;
+        text-orientation: upright;
+        margin-bottom: 10px;
+    }
+
+    .game-board {
+        height: 100%;
+        width: auto;
+        aspect-ratio: 4/4;
+    }
+}
